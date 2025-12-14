@@ -7,69 +7,80 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-[Flags]
-public enum ClickEvents
+class ClickState
 {
-    LeftClick = 1,
-    LeftClick_Hold = 2,
-    LeftClick_Double = 4,
+    public bool isHolding;
+    public float holdingTime;
 
-    RightClick = 8,
-    RightClick_Hold = 16,
-    RightClick_Double = 32,
+    public bool clicked;
+    public float timeSinceLastClick;
 
-    MiddleClick = 64,
-    MiddleClick_Hold = 128,
-    MiddleClick_Double = 256,
+    public bool isDown;
+    public bool isUp;
 
-    Hover = 512,
-    Select = 1024,
-
-    Everything =
-    LeftClick | LeftClick_Hold | LeftClick_Double |
-    RightClick | RightClick_Hold | RightClick_Double |
-    MiddleClick | MiddleClick_Hold | MiddleClick_Double |
-    Hover | Select
+    public bool calledClick;
+    public float callClickTimer;
 }
 
-[RequireComponent(typeof(Button))]
+[Serializable]
+public enum MouseButton
+{
+    Left = 0,
+    Right = 1,
+    Middle = 2,
+}
+
+[Serializable]
+public class MouseClick
+{
+    [HideInInspector] public MouseButton Button;
+
+    [Tooltip("If default click events in the Master Script should be called")]
+    public EventCategory CallClickOnMaster = EventCategory.None;
+    public UnityEvent OnClick = new();
+
+    [Tooltip("If default click events in the Master Script should be called")]
+    public EventCategory CallDoubleClickOnMaster = EventCategory.None;
+    [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")]
+    public float CustomDoubleClickDuration = 0;
+    public UnityEvent OnDoubleClick = new();
+
+    [Tooltip("If default click events in the Master Script should be called")]
+    public EventCategory CallHoldOnMaster = EventCategory.None;
+    [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")]
+    public float CustomHoldDuration = 0;
+    public UnityEvent OnHoldClick = new();
+}
+
+    [RequireComponent(typeof(Button))]
 public class UtilityButtonScript : MonoBehaviour
 {
-    [SerializeField] UtilityButtonSOScript SOScript;
-    [SerializeField] ClickEvents clickEvents = ClickEvents.LeftClick | ClickEvents.RightClick;
+    [SerializeField] UtilityButtonMaster masterScript;
+    [SerializeField] ClickType clickEvents = ClickType.LeftClick | ClickType.RightClick;
     
     public bool playHoverSound = true;
     public bool playSelectSound = true;
 
     //Public Events
-    //Left
-    public UnityEvent OnLeftClick = new();
-    [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")] public float customDoubleLeftClickDuration = 0;
-    public UnityEvent OnDoubleLeftClick = new();
-    [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")] public float customHoldLeftDuration = 0;
-    public UnityEvent OnHoldLeft = new();
-    [Space]
-    //Right
-    public UnityEvent OnRightClick = new();
-    [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")] public float customDoubleRightClickDuration = 0;
-    public UnityEvent OnDoubleRightClick = new();
-    [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")] public float customHoldRightDuration = 0;
-    public UnityEvent OnHoldRight = new();
+    public MouseClick MouseLeft = new();
+    public MouseClick MouseRight = new();
+    public MouseClick MouseMiddle = new();
+    [Space]    
 
     //References
+    ClickState leftClick = new();
+    ClickState rightClick = new();
+    ClickState middleClick = new();
     Button button;
-    float holdDuration;
-    float doubleClickDuration;
     static GameObject lastSelected;
        
 
     private void Start()
     {
-        button = GetComponentInChildren<Button>();
-        if(customHoldLeftDuration <= 0)
-            holdDuration = SOScript.DefaultHoldDuration;
-        if (customDoubleLeftClickDuration <= 0)
-            doubleClickDuration = SOScript.DefaultDoubleClickDuration;
+        button = GetComponentInChildren<Button>(); 
+        MouseLeft.Button = MouseButton.Left;
+        MouseRight.Button = MouseButton.Right;
+        MouseMiddle.Button = MouseButton.Middle;
 
         EventTrigger trigger = button.gameObject.GetComponent<EventTrigger>()??button.gameObject.AddComponent<EventTrigger>();
 
@@ -89,10 +100,6 @@ public class UtilityButtonScript : MonoBehaviour
         pointerUpEvent.callback.AddListener(PointerUp);
         trigger.triggers.Add(pointerUpEvent);
 
-        //EventTrigger.Entry submitEvent = new() { eventID = EventTriggerType.Submit };
-        //submitEvent.callback.AddListener((eventData) => CallClickEvent());
-        //trigger.triggers.Add(submitEvent);
-
         EventTrigger.Entry selectEvent = new() { eventID = EventTriggerType.Select };
         selectEvent.callback.AddListener((eventData) => OnSelect());
         trigger.triggers.Add(selectEvent);
@@ -104,196 +111,231 @@ public class UtilityButtonScript : MonoBehaviour
     {
         PointerEventData pointerData = baseData as PointerEventData;
         if (pointerData.button == PointerEventData.InputButton.Left)
-            LeftClickDown();  
+            LeftClickDown();
         else if (pointerData.button == PointerEventData.InputButton.Right)
             RightClickDown();
+        else if (pointerData.button == PointerEventData.InputButton.Middle)
+            MiddleClickDown();
     }
     void PointerUp(BaseEventData baseData)
     {
         PointerEventData pointerData = baseData as PointerEventData;
         if (pointerData.button == PointerEventData.InputButton.Left)
-            LeftClickUp();        
+            LeftClickUp();
         else if (pointerData.button == PointerEventData.InputButton.Right)
             RightClickUp();
+        else if (pointerData.button == PointerEventData.InputButton.Middle)
+            MiddleClickUp();
     }
 
-    private void Update()
-    {
-        LeftClickDealer();
-        RightClickDealer();
-    }
-
-    #region LeftClick
-
-    // Left Click
-    bool isHoldingLClick;
-    float holdingTimeLClick;
-    bool leftClicked;
-    float timeSinceLastLClick;
-
-    bool isLeftClickDown;
-    bool isLeftClickUp;
-
-    bool calledLeftClick;
-    float callLeftClickTimer;
+    #region Input Handlers
     void LeftClickDown()
     {
-        isHoldingLClick = true;
-        isLeftClickDown = true;
+        leftClick.isHolding = true;
+        leftClick.isDown = true;
     }
 
     void LeftClickUp()
     {
-        isHoldingLClick = false;
-        isLeftClickUp = true;
-    }    
-
-    void LeftClickDealer()
-    {      
-        if (isLeftClickUp)
-        {
-            leftClicked = true;
-
-            if (clickEvents.HasFlag(ClickEvents.LeftClick_Hold) && holdingTimeLClick >= SOScript.DefaultHoldDuration)
-                OnHoldLeft.Invoke();
-            else if (clickEvents.HasFlag(ClickEvents.LeftClick_Double) && calledLeftClick && timeSinceLastLClick <= SOScript.DefaultDoubleClickDuration)
-            {
-                leftClicked = false;
-                timeSinceLastLClick = 0;
-                calledLeftClick = false;
-                callLeftClickTimer = 0;
-                OnDoubleLeftClick.Invoke();
-            }
-            else if (clickEvents.HasFlag(ClickEvents.LeftClick))
-                calledLeftClick = true;
-
-            holdingTimeLClick = 0;
-        }
-
-        if (calledLeftClick)
-        {            
-            if (!clickEvents.HasFlag(ClickEvents.LeftClick_Double)) // IF NOT USING DOUBLE CLICK, CALL INSTANTLY
-                InvokeLeftClickEvent();
-            else
-                callLeftClickTimer += Time.unscaledDeltaTime;
-
-            if (callLeftClickTimer >= SOScript.DefaultDoubleClickDuration)
-                InvokeLeftClickEvent();
-        }
-
-        void InvokeLeftClickEvent()
-        {
-            calledLeftClick = false;
-            callLeftClickTimer = 0;
-            OnLeftClick.Invoke();
-        }
-
-        if (leftClicked)
-            timeSinceLastLClick += Time.unscaledDeltaTime;
-
-        if (isHoldingLClick)
-            holdingTimeLClick += Time.unscaledDeltaTime;
-
-        if (timeSinceLastLClick > SOScript.DefaultDoubleClickDuration)
-        {
-            leftClicked = false;
-            timeSinceLastLClick = 0;
-        }
-
-        isLeftClickUp = false;
-        isLeftClickDown = false;
+        leftClick.isHolding = false;
+        leftClick.isUp = true;
     }
-
-    #endregion
-
-    #region RightClick
-
-    // Right Click
-    bool isHoldingRClick;
-    float holdingTimeRClick;
-    bool RightClicked;
-    float timeSinceLastRClick;
-
-    bool isRightClickDown;
-    bool isRightClickUp;
-
-    bool calledRightClick;
-    float callRightClickTimer;
     void RightClickDown()
     {
-        isHoldingRClick = true;
-        isRightClickDown = true;
+        rightClick.isHolding = true;
+        rightClick.isDown = true;
     }
 
     void RightClickUp()
     {
-        isHoldingRClick = false;
-        isRightClickUp = true;
+        rightClick.isHolding = false;
+        rightClick.isUp = true;
     }
-
-    void RightClickDealer()
+    void MiddleClickDown()
     {
-        if (isRightClickUp)
-        {
-            RightClicked = true;
-
-            if (clickEvents.HasFlag(ClickEvents.RightClick_Hold) && holdingTimeRClick >= SOScript.DefaultHoldDuration)
-                OnHoldRight.Invoke();
-            else if (clickEvents.HasFlag(ClickEvents.RightClick_Double) && calledRightClick && timeSinceLastRClick <= SOScript.DefaultDoubleClickDuration)
-            {
-                RightClicked = false;
-                timeSinceLastRClick = 0;
-                calledRightClick = false;
-                callRightClickTimer = 0;
-                OnDoubleRightClick.Invoke();
-            }
-            else if (clickEvents.HasFlag(ClickEvents.RightClick))
-                calledRightClick = true;
-
-            holdingTimeRClick = 0;
-        }
-
-        if (calledRightClick)
-        {
-            if (!clickEvents.HasFlag(ClickEvents.RightClick_Double)) // IF NOT USING DOUBLE CLICK, CALL INSTANTLY
-                InvokeRightClickEvent();
-            else
-                callRightClickTimer += Time.unscaledDeltaTime;
-
-            if (callRightClickTimer >= SOScript.DefaultDoubleClickDuration)
-                InvokeRightClickEvent();
-        }
-
-        void InvokeRightClickEvent()
-        {
-            calledRightClick = false;
-            callRightClickTimer = 0;
-            OnRightClick.Invoke();
-        }
-
-        if (RightClicked)
-            timeSinceLastRClick += Time.unscaledDeltaTime;
-
-        if (isHoldingRClick)
-            holdingTimeRClick += Time.unscaledDeltaTime;
-
-        if (timeSinceLastRClick > SOScript.DefaultDoubleClickDuration)
-        {
-            RightClicked = false;
-            timeSinceLastRClick = 0;
-        }
-
-        isRightClickUp = false;
-        isRightClickDown = false;
+        middleClick.isHolding = true;
+        middleClick.isDown = true;
     }
 
+    void MiddleClickUp()
+    {
+        middleClick.isHolding = false;
+        middleClick.isUp = true;
+    }
     #endregion
 
-    /////////////////
-    //public void CallClickEvent()
-    //{
-    //    OnClick.Invoke();
-    //}
+
+    private void Update()
+    {
+        HandleClick(
+        leftClick,
+        ClickType.LeftClick,
+        ClickType.LeftClick_Double,
+        ClickType.LeftClick_Hold,
+        MouseLeft
+        );
+
+        HandleClick(
+        rightClick,
+        ClickType.RightClick,
+        ClickType.RightClick_Double,
+        ClickType.RightClick_Hold,
+        MouseRight
+        );
+
+        HandleClick(
+        middleClick,
+        ClickType.MiddleClick,
+        ClickType.MiddleClick_Double,
+        ClickType.MiddleClick_Hold,
+        MouseMiddle
+        );
+    }
+
+    void HandleClick(
+    ClickState state,
+    ClickType single,
+    ClickType dbl,
+    ClickType hold,
+    MouseClick mouseClick
+)
+    {
+        float doubleClickInterval = 0;
+        float holdDuration = 0;
+
+        if (mouseClick.CustomDoubleClickDuration <= 0)
+            doubleClickInterval = masterScript.DefaultDoubleClickDuration;
+        if (mouseClick.CustomHoldDuration <= 0)
+            holdDuration = masterScript.DefaultHoldDuration;
+
+        if (state.isUp)
+        {
+            state.clicked = true;
+
+            if (clickEvents.HasFlag(hold) &&
+                state.holdingTime >= holdDuration)
+            {
+                mouseClick.OnHoldClick.Invoke();
+                CallHoldEventOnMaster();
+            }
+            else if (clickEvents.HasFlag(dbl) &&
+                state.calledClick && state.timeSinceLastClick <= doubleClickInterval)
+            {
+                ResetClick(state);
+                mouseClick.OnDoubleClick.Invoke();
+                CallDoubleClickEventOnMaster();
+            }
+            else
+            {
+                state.calledClick = true;
+            }
+
+            state.holdingTime = 0;
+        }
+
+        if (state.calledClick)
+        {
+            if (!clickEvents.HasFlag(dbl))
+                InvokeSingleClick(state, mouseClick.OnClick);
+            else
+                state.callClickTimer += Time.unscaledDeltaTime;
+
+            if (state.callClickTimer >= doubleClickInterval)
+                InvokeSingleClick(state, mouseClick.OnClick);
+        }
+
+        if (state.clicked)
+            state.timeSinceLastClick += Time.unscaledDeltaTime;
+
+        if (state.isHolding)
+            state.holdingTime += Time.unscaledDeltaTime;
+
+        if (state.timeSinceLastClick > doubleClickInterval)
+        {
+            state.clicked = false;
+            state.timeSinceLastClick = 0;
+        }
+
+        state.isUp = false;
+        state.isDown = false;
+
+        void CallHoldEventOnMaster()
+        {
+            if (mouseClick.CallHoldOnMaster != EventCategory.None)
+            {
+                switch (mouseClick.Button)
+                {
+                    case MouseButton.Left:
+                        masterScript.CallEvent(ClickType.LeftClick_Hold, mouseClick.CallHoldOnMaster);
+                        break;
+                    case MouseButton.Right:
+                        masterScript.CallEvent(ClickType.RightClick_Hold, mouseClick.CallHoldOnMaster);
+                        break;
+                    case MouseButton.Middle:
+                        masterScript.CallEvent(ClickType.MiddleClick_Hold, mouseClick.CallHoldOnMaster);
+                        break;
+                }
+
+            }
+        }
+
+        void CallDoubleClickEventOnMaster()
+        {
+            if (mouseClick.CallDoubleClickOnMaster != EventCategory.None)
+            {
+                switch (mouseClick.Button)
+                {
+                    case MouseButton.Left:
+                        masterScript.CallEvent(ClickType.LeftClick_Double, mouseClick.CallDoubleClickOnMaster);
+                        break;
+                    case MouseButton.Right:
+                        masterScript.CallEvent(ClickType.RightClick_Double, mouseClick.CallDoubleClickOnMaster);
+                        break;
+                    case MouseButton.Middle:
+                        masterScript.CallEvent(ClickType.MiddleClick_Double, mouseClick.CallDoubleClickOnMaster);
+                        break;
+                }
+
+            }
+        }
+
+        void CallClickEventOnMaster()
+        {
+            if (mouseClick.CallClickOnMaster != EventCategory.None)
+            {
+                switch (mouseClick.Button)
+                {
+                    case MouseButton.Left:
+                        masterScript.CallEvent(ClickType.LeftClick, mouseClick.CallClickOnMaster);
+                        break;
+                    case MouseButton.Right:
+                        masterScript.CallEvent(ClickType.RightClick, mouseClick.CallClickOnMaster);
+                        break;
+                    case MouseButton.Middle:
+                        masterScript.CallEvent(ClickType.MiddleClick, mouseClick.CallClickOnMaster);
+                        break;
+                }
+            }
+        }
+
+        void InvokeSingleClick(ClickState state, UnityEvent OnSingle)
+        {
+            state.calledClick = false;
+            state.callClickTimer = 0;
+            if (clickEvents.HasFlag(single))
+                OnSingle.Invoke();
+
+            CallClickEventOnMaster();
+        }
+
+        void ResetClick(ClickState state)
+        {
+            state.clicked = false;
+            state.timeSinceLastClick = 0;
+            state.calledClick = false;
+            state.callClickTimer = 0;
+        }
+    }
 
     void SelectOnMove()
     {
@@ -323,5 +365,15 @@ public class UtilityButtonScript : MonoBehaviour
         {
             //
         }
-    }    
+    }
+
+    private void OnValidate()
+    {
+        masterScript = FindFirstObjectByType<UtilityButtonMaster>();
+
+        if(masterScript == null)
+        {
+            Debug.LogWarning("Utility Button: No master script in scene");
+        }
+    }
 }

@@ -1050,6 +1050,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1150124688
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1150124690}
+  - component: {fileID: 1150124689}
+  m_Layer: 0
+  m_Name: TestMaster
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1150124689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150124688}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7609024ffffa9c34d976a72e22d46607, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TestMaster
+--- !u!4 &1150124690
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150124688}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.01469, y: 0.11262, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1231453816
 GameObject:
   m_ObjectHideFlags: 0
@@ -1181,107 +1225,61 @@ MonoBehaviour:
   m_GameObject: {fileID: 1231453816}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4decc35c594d34a469ccae9def51ca29, type: 3}
+  m_Script: {fileID: 11500000, guid: 899f323852ddd6d4dae0dff629326f19, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UtilityButtonScript
-  SOScript: {fileID: 11400000, guid: 244242c67cfa96a4f9aaf8aade736c90, type: 2}
-  clickEvents: 7
+  masterScript: {fileID: 1435574424}
+  clickEvents: 511
   playHoverSound: 1
   playSelectSound: 1
-  OnLeftClick:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 507848535}
-        m_TargetAssemblyTypeName: TestingFunc, Assembly-CSharp
-        m_MethodName: TestLClick
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  customDoubleLeftClickDuration: 0
-  OnDoubleLeftClick:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 507848535}
-        m_TargetAssemblyTypeName: TestingFunc, Assembly-CSharp
-        m_MethodName: TestLDouble
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  customHoldLeftDuration: 0
-  OnHoldLeft:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 507848535}
-        m_TargetAssemblyTypeName: TestingFunc, Assembly-CSharp
-        m_MethodName: TestLHold
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  OnRightClick:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 507848535}
-        m_TargetAssemblyTypeName: TestingFunc, Assembly-CSharp
-        m_MethodName: TestRClick
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  customDoubleRightClickDuration: 0
-  OnDoubleRightClick:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 507848535}
-        m_TargetAssemblyTypeName: TestingFunc, Assembly-CSharp
-        m_MethodName: TestRDouble
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
-  customHoldRightDuration: 0
-  OnHoldRight:
-    m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 507848535}
-        m_TargetAssemblyTypeName: TestingFunc, Assembly-CSharp
-        m_MethodName: TestRHold
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+  MouseLeft:
+    Button: 0
+    CallClickOnMaster: 0
+    OnClick:
+      m_PersistentCalls:
+        m_Calls: []
+    CallDoubleClickOnMaster: 0
+    CustomDoubleClickDuration: 0
+    OnDoubleClick:
+      m_PersistentCalls:
+        m_Calls: []
+    CallHoldOnMaster: 0
+    CustomHoldDuration: 0
+    OnHoldClick:
+      m_PersistentCalls:
+        m_Calls: []
+  MouseRight:
+    Button: 0
+    CallClickOnMaster: 0
+    OnClick:
+      m_PersistentCalls:
+        m_Calls: []
+    CallDoubleClickOnMaster: 0
+    CustomDoubleClickDuration: 0
+    OnDoubleClick:
+      m_PersistentCalls:
+        m_Calls: []
+    CallHoldOnMaster: 0
+    CustomHoldDuration: 0
+    OnHoldClick:
+      m_PersistentCalls:
+        m_Calls: []
+  MouseMiddle:
+    Button: 0
+    CallClickOnMaster: 0
+    OnClick:
+      m_PersistentCalls:
+        m_Calls: []
+    CallDoubleClickOnMaster: 0
+    CustomDoubleClickDuration: 0
+    OnDoubleClick:
+      m_PersistentCalls:
+        m_Calls: []
+    CallHoldOnMaster: 0
+    CustomHoldDuration: 0
+    OnHoldClick:
+      m_PersistentCalls:
+        m_Calls: []
 --- !u!1 &1268782976
 GameObject:
   m_ObjectHideFlags: 0
@@ -1727,6 +1725,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1435574422}
   - component: {fileID: 1435574423}
+  - component: {fileID: 1435574424}
   m_Layer: 5
   m_Name: Buttons
   m_TagString: Untagged
@@ -1781,6 +1780,585 @@ MonoBehaviour:
   m_Spacing: {x: 30, y: 30}
   m_Constraint: 1
   m_ConstraintCount: 2
+--- !u!114 &1435574424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1435574421}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aad7518db3128346b5665d2a43ee7be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UtilityButtonMaster
+  defaultDoubleClickDuration: 0.2
+  defaultHoldDuration: 0.8
+  UniversalClickTypes: 93
+  UniversalEvents:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1150124689}
+        m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+        m_MethodName: TestUniversal
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  LeftClickEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  DoubleLeftClickEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalDoubleLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicDoubleLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialDoubleLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorLeftClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  HoldLeftEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalHoldLeft
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicHoldLeft
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialHoldLeft
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorHoldLeft
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  RightClickEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  DoubleRightClickEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalDoubleRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicDoubleRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialDoubleRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorDoubleRightClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  HoldRightEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalHoldRight
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicHoldRight
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialHoldRight
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorHoldRight
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  MiddleClickEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  DoubleMiddleClickEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalDoubleMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicDoubleMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialDoubleMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorDoubleMiddleClick
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+  HoldMiddleEvents:
+    UniversalClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestUniversalHoldMiddle
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    BasicClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestBasicHoldMiddle
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SpecialClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSpecialHoldMiddle
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
+    SuperiorClickEvents:
+      m_PersistentCalls:
+        m_Calls:
+        - m_Target: {fileID: 1150124689}
+          m_TargetAssemblyTypeName: TestMaster, Assembly-CSharp
+          m_MethodName: TestSuperiorHoldMiddle
+          m_Mode: 1
+          m_Arguments:
+            m_ObjectArgument: {fileID: 0}
+            m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+            m_IntArgument: 0
+            m_FloatArgument: 0
+            m_StringArgument: 
+            m_BoolArgument: 0
+          m_CallState: 2
 --- !u!1 &1607533750
 GameObject:
   m_ObjectHideFlags: 0
@@ -2004,5 +2582,6 @@ SceneRoots:
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 507848536}
+  - {fileID: 1150124690}
   - {fileID: 1362755769}
   - {fileID: 1607533753}

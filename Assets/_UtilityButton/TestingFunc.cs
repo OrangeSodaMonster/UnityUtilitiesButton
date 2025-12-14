@@ -10,6 +10,14 @@ public class TestingFunc : MonoBehaviour
     {
         print("Leave Hover");
     }
+    public void TestSelect()
+    {
+        print("Selected");
+    }
+    public void TestDeSelect()
+    {
+        print("DeSelected");
+    }
     public void TestLClick()
     {
         print("Left Click");
@@ -21,7 +29,7 @@ public class TestingFunc : MonoBehaviour
     public void TestMClick()
     {
         print("Middle Click");
-    }
+    }    
     public void TestLHold()
     {
         print("_Left Hold");
@@ -30,6 +38,10 @@ public class TestingFunc : MonoBehaviour
     {
         print("_Right Hold");
     }
+    public void TestMHold()
+    {
+        print("_Middle Hold");
+    }
     public void TestLDouble()
     {
         print("..Left Double Click");
@@ -37,5 +49,9 @@ public class TestingFunc : MonoBehaviour
     public void TestRDouble()
     {
         print("..Right Double Click");
+    }
+    public void TestMDouble()
+    {
+        print("..Middle Double Click");
     }
 }
