@@ -1,25 +1,40 @@
 using System;
-using TMPro;
-using Unity.VisualScripting;
-using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
-class ClickState
+public class ClickState
 {
-    public bool isHolding;
-    public float holdingTime;
+    public bool IsPointerDown;
+    public float PointerDownHoldingTime;
 
-    public bool clicked;
-    public float timeSinceLastClick;
+    public bool WasClicked;
+    public float TimeSinceWasClicked;
 
-    public bool isDown;
-    public bool isUp;
+    public bool IsPointerDownThisFrame;
+    public bool IsPointerUpThisFrame;
 
-    public bool calledClick;
-    public float callClickTimer;
+    public bool CalledClick;
+    public float CalledClickTimer;
+}
+
+[Serializable]
+public class ButtonStatesContainer
+{
+    public bool IsLeftPressed;
+    public bool IsRightPressed;
+    public bool IsMiddlePressed;
+    public bool IsAnyPressed;
+
+    public bool IsHover;
+
+    public bool IsSelected;
+
+    public bool IsDisabled;
+
+    public bool IsNormal;
+
+    public UnityEvent OnChangedState = new();
 }
 
 [Serializable]
@@ -35,62 +50,79 @@ public class MouseClick
 {
     [HideInInspector] public MouseButton Button;
 
-    [Tooltip("If default click events in the Master Script should be called")]
+    [Tooltip("What type of events in the Master Script should be called")]
     public EventCategory CallClickOnMaster = EventCategory.None;
     public UnityEvent OnClick = new();
 
-    [Tooltip("If default click events in the Master Script should be called")]
+    [Tooltip("What type of events in the Master Script should be called")]
     public EventCategory CallDoubleClickOnMaster = EventCategory.None;
     [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")]
     public float CustomDoubleClickDuration = 0;
     public UnityEvent OnDoubleClick = new();
 
-    [Tooltip("If default click events in the Master Script should be called")]
+    [Tooltip("What type of events in the Master Script should be called")]
     public EventCategory CallHoldOnMaster = EventCategory.None;
     [Tooltip("If 0 or lower will use the default value set in the ScriptableObject")]
     public float CustomHoldDuration = 0;
     public UnityEvent OnHoldClick = new();
 }
 
-    [RequireComponent(typeof(Button))]
+[RequireComponent(typeof(DummyButton))]
 public class UtilityButtonScript : MonoBehaviour
 {
     [SerializeField] UtilityButtonMaster masterScript;
-    [SerializeField] ClickType clickEvents = ClickType.LeftClick | ClickType.RightClick;
+    public UtilityButtonMaster MasterScript { get => masterScript; }
+    public bool Interactable = true;
+    [SerializeField] InteractionOrigin pointerEvents = InteractionOrigin.LeftClick | InteractionOrigin.RightClick;
+    [Space]
     
-    public bool playHoverSound = true;
-    public bool playSelectSound = true;
-
     //Public Events
+    [SerializeField, Tooltip("If true, the first click will only select the object without calling any event")]
+    bool firstLeftClickSelects = false;
     public MouseClick MouseLeft = new();
+    public bool RightClickSelects = false;
+    [SerializeField, Tooltip("If true, the first click will only select the object without calling any event")]
+    bool firstRightClickSelects = false;
     public MouseClick MouseRight = new();
+    public bool MiddleClickSelects = false;
+    [SerializeField, Tooltip("If true, the first click will only select the object without calling any event")]
+    bool firstMiddleClickSelects = false;
     public MouseClick MouseMiddle = new();
-    [Space]    
+    [Space]
+    [HideInInspector] public ButtonStatesContainer ButtonStates = new(); 
 
-    //References
-    ClickState leftClick = new();
-    ClickState rightClick = new();
-    ClickState middleClick = new();
-    Button button;
-    static GameObject lastSelected;
-       
+    //References and Variables
+    public ClickState LeftClick = new();
+    public ClickState RightClick = new();
+    public ClickState MiddleClick = new();
+    [NonSerialized] DummyButton _button;
+    [NonSerialized] bool _justSelected = false;
+    [NonSerialized] ButtonStatesContainer _previousButtonStates = new();
+    
+    // To visualize states in the Debug window of the inspector
+    bool _isHover;
+    bool _isPressed;
+    bool _isSelected;
+    bool _isDisabled;
+    bool _isNormal;
 
     private void Start()
     {
-        button = GetComponentInChildren<Button>(); 
+        _button = GetComponent<DummyButton>();
+        
         MouseLeft.Button = MouseButton.Left;
         MouseRight.Button = MouseButton.Right;
         MouseMiddle.Button = MouseButton.Middle;
 
-        EventTrigger trigger = button.gameObject.GetComponent<EventTrigger>()??button.gameObject.AddComponent<EventTrigger>();
+        DummyEventTrigger trigger = _button.gameObject.GetComponent<DummyEventTrigger>()??_button.gameObject.AddComponent<DummyEventTrigger>();
 
-        EventTrigger.Entry moveEvent = new() { eventID = EventTriggerType.Move };
-        moveEvent.callback.AddListener((eventData) => SelectOnMove());
-        trigger.triggers.Add(moveEvent);
+        EventTrigger.Entry hoverEnterEvent = new() { eventID = EventTriggerType.PointerEnter };
+        hoverEnterEvent.callback.AddListener((eventData) => OnHoverEnter());
+        trigger.triggers.Add(hoverEnterEvent);
 
-        EventTrigger.Entry hoverEvent = new() { eventID = EventTriggerType.PointerEnter };
-        hoverEvent.callback.AddListener((eventData) => OnHover());
-        trigger.triggers.Add(hoverEvent);
+        EventTrigger.Entry hoverExitEvent = new() { eventID = EventTriggerType.PointerExit };
+        hoverExitEvent.callback.AddListener((eventData) => OnHoverExit());
+        trigger.triggers.Add(hoverExitEvent);
 
         EventTrigger.Entry pointerDownEvent = new() { eventID = EventTriggerType.PointerDown };
         pointerDownEvent.callback.AddListener(PointerDown);
@@ -100,12 +132,14 @@ public class UtilityButtonScript : MonoBehaviour
         pointerUpEvent.callback.AddListener(PointerUp);
         trigger.triggers.Add(pointerUpEvent);
 
-        EventTrigger.Entry selectEvent = new() { eventID = EventTriggerType.Select };
-        selectEvent.callback.AddListener((eventData) => OnSelect());
-        trigger.triggers.Add(selectEvent);
-    }
-    
-    // Pointer Click Dealer
+        //EventTrigger.Entry selectEvent = new() { eventID = EventTriggerType.Select };
+        //selectEvent.callback.AddListener((eventData) => OnSelected());
+        //trigger.triggers.Add(selectEvent);
+
+        //EventTrigger.Entry deselectEvent = new() { eventID = EventTriggerType.Deselect };
+        //deselectEvent.callback.AddListener((eventData) => OnDeselected());
+        //trigger.triggers.Add(deselectEvent);
+    }   
 
     void PointerDown(BaseEventData baseData)
     {
@@ -113,9 +147,17 @@ public class UtilityButtonScript : MonoBehaviour
         if (pointerData.button == PointerEventData.InputButton.Left)
             LeftClickDown();
         else if (pointerData.button == PointerEventData.InputButton.Right)
+        {
             RightClickDown();
+            if(RightClickSelects)
+                EventSystem.current.SetSelectedGameObject(_button.gameObject);
+        }
         else if (pointerData.button == PointerEventData.InputButton.Middle)
+        {
             MiddleClickDown();
+            if (MiddleClickSelects)
+                EventSystem.current.SetSelectedGameObject(_button.gameObject);
+        }
     }
     void PointerUp(BaseEventData baseData)
     {
@@ -131,36 +173,35 @@ public class UtilityButtonScript : MonoBehaviour
     #region Input Handlers
     void LeftClickDown()
     {
-        leftClick.isHolding = true;
-        leftClick.isDown = true;
+        LeftClick.IsPointerDown = true;
+        LeftClick.IsPointerDownThisFrame = true;
     }
-
     void LeftClickUp()
     {
-        leftClick.isHolding = false;
-        leftClick.isUp = true;
+        LeftClick.IsPointerDown = false;
+        LeftClick.IsPointerUpThisFrame = true;
     }
     void RightClickDown()
     {
-        rightClick.isHolding = true;
-        rightClick.isDown = true;
+        RightClick.IsPointerDown = true;
+        RightClick.IsPointerDownThisFrame = true;
     }
 
     void RightClickUp()
     {
-        rightClick.isHolding = false;
-        rightClick.isUp = true;
+        RightClick.IsPointerDown = false;
+        RightClick.IsPointerUpThisFrame = true;
     }
     void MiddleClickDown()
     {
-        middleClick.isHolding = true;
-        middleClick.isDown = true;
+        MiddleClick.IsPointerDown = true;
+        MiddleClick.IsPointerDownThisFrame = true;
     }
 
     void MiddleClickUp()
     {
-        middleClick.isHolding = false;
-        middleClick.isUp = true;
+        MiddleClick.IsPointerDown = false;
+        MiddleClick.IsPointerUpThisFrame = true;
     }
     #endregion
 
@@ -168,58 +209,69 @@ public class UtilityButtonScript : MonoBehaviour
     private void Update()
     {
         HandleClick(
-        leftClick,
-        ClickType.LeftClick,
-        ClickType.LeftClick_Double,
-        ClickType.LeftClick_Hold,
+        LeftClick,
+        InteractionOrigin.LeftClick,
+        InteractionOrigin.LeftClick_Double,
+        InteractionOrigin.LeftClick_Hold,
         MouseLeft
         );
 
         HandleClick(
-        rightClick,
-        ClickType.RightClick,
-        ClickType.RightClick_Double,
-        ClickType.RightClick_Hold,
+        RightClick,
+        InteractionOrigin.RightClick,
+        InteractionOrigin.RightClick_Double,
+        InteractionOrigin.RightClick_Hold,
         MouseRight
         );
 
         HandleClick(
-        middleClick,
-        ClickType.MiddleClick,
-        ClickType.MiddleClick_Double,
-        ClickType.MiddleClick_Hold,
+        MiddleClick,
+        InteractionOrigin.MiddleClick,
+        InteractionOrigin.MiddleClick_Double,
+        InteractionOrigin.MiddleClick_Hold,
         MouseMiddle
         );
+
+        StatesHandler();
+        CheckButtonStateChanges();
+        ButtonStatesDebugView();
     }
 
     void HandleClick(
     ClickState state,
-    ClickType single,
-    ClickType dbl,
-    ClickType hold,
+    InteractionOrigin single,
+    InteractionOrigin dbl,
+    InteractionOrigin hold,
     MouseClick mouseClick
 )
     {
         float doubleClickInterval = 0;
-        float holdDuration = 0;
+        float holdDuration = 0;        
 
         if (mouseClick.CustomDoubleClickDuration <= 0)
             doubleClickInterval = masterScript.DefaultDoubleClickDuration;
         if (mouseClick.CustomHoldDuration <= 0)
             holdDuration = masterScript.DefaultHoldDuration;
 
-        if (state.isUp)
+        if ((mouseClick.Button == MouseButton.Left || mouseClick.Button == MouseButton.Right && firstRightClickSelects ||
+            mouseClick.Button == MouseButton.Middle && firstMiddleClickSelects) &&
+            state.IsPointerDownThisFrame && firstLeftClickSelects && UtilityButtonMaster.s_LastSelected != _button.gameObject)
         {
-            state.clicked = true;
+            _justSelected = true;
+        }
 
-            if (clickEvents.HasFlag(hold) &&
-                state.holdingTime >= holdDuration)
+        if (state.IsPointerUpThisFrame && !_justSelected)
+        {
+            state.WasClicked = true;
+
+            if (pointerEvents.HasFlag(hold) &&
+                state.PointerDownHoldingTime >= holdDuration)
             {
                 mouseClick.OnHoldClick.Invoke();
                 CallHoldEventOnMaster();
             }
-            else if (clickEvents.HasFlag(dbl) &&
-                state.calledClick && state.timeSinceLastClick <= doubleClickInterval)
+            else if (pointerEvents.HasFlag(dbl) &&
+                state.CalledClick && state.TimeSinceWasClicked <= doubleClickInterval)
             {
                 ResetClick(state);
                 mouseClick.OnDoubleClick.Invoke();
@@ -227,37 +279,41 @@ public class UtilityButtonScript : MonoBehaviour
             }
             else
             {
-                state.calledClick = true;
+                state.CalledClick = true;
             }
 
-            state.holdingTime = 0;
+            state.PointerDownHoldingTime = 0;            
+        }
+        else if (state.IsPointerUpThisFrame)
+        {
+            _justSelected = false;
         }
 
-        if (state.calledClick)
+        if (state.CalledClick)
         {
-            if (!clickEvents.HasFlag(dbl))
+            if (!pointerEvents.HasFlag(dbl))
                 InvokeSingleClick(state, mouseClick.OnClick);
             else
-                state.callClickTimer += Time.unscaledDeltaTime;
+                state.CalledClickTimer += Time.unscaledDeltaTime;
 
-            if (state.callClickTimer >= doubleClickInterval)
+            if (state.CalledClickTimer >= doubleClickInterval)
                 InvokeSingleClick(state, mouseClick.OnClick);
         }
 
-        if (state.clicked)
-            state.timeSinceLastClick += Time.unscaledDeltaTime;
+        if (state.WasClicked)
+            state.TimeSinceWasClicked += Time.unscaledDeltaTime;
 
-        if (state.isHolding)
-            state.holdingTime += Time.unscaledDeltaTime;
+        if (state.IsPointerDown)
+            state.PointerDownHoldingTime += Time.unscaledDeltaTime;
 
-        if (state.timeSinceLastClick > doubleClickInterval)
+        if (state.TimeSinceWasClicked > doubleClickInterval)
         {
-            state.clicked = false;
-            state.timeSinceLastClick = 0;
+            state.WasClicked = false;
+            state.TimeSinceWasClicked = 0;
         }
 
-        state.isUp = false;
-        state.isDown = false;
+        state.IsPointerUpThisFrame = false;
+        state.IsPointerDownThisFrame = false;
 
         void CallHoldEventOnMaster()
         {
@@ -266,13 +322,13 @@ public class UtilityButtonScript : MonoBehaviour
                 switch (mouseClick.Button)
                 {
                     case MouseButton.Left:
-                        masterScript.CallEvent(ClickType.LeftClick_Hold, mouseClick.CallHoldOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.LeftClick_Hold, mouseClick.CallHoldOnMaster);
                         break;
                     case MouseButton.Right:
-                        masterScript.CallEvent(ClickType.RightClick_Hold, mouseClick.CallHoldOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.RightClick_Hold, mouseClick.CallHoldOnMaster);
                         break;
                     case MouseButton.Middle:
-                        masterScript.CallEvent(ClickType.MiddleClick_Hold, mouseClick.CallHoldOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.MiddleClick_Hold, mouseClick.CallHoldOnMaster);
                         break;
                 }
 
@@ -286,13 +342,13 @@ public class UtilityButtonScript : MonoBehaviour
                 switch (mouseClick.Button)
                 {
                     case MouseButton.Left:
-                        masterScript.CallEvent(ClickType.LeftClick_Double, mouseClick.CallDoubleClickOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.LeftClick_Double, mouseClick.CallDoubleClickOnMaster);
                         break;
                     case MouseButton.Right:
-                        masterScript.CallEvent(ClickType.RightClick_Double, mouseClick.CallDoubleClickOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.RightClick_Double, mouseClick.CallDoubleClickOnMaster);
                         break;
                     case MouseButton.Middle:
-                        masterScript.CallEvent(ClickType.MiddleClick_Double, mouseClick.CallDoubleClickOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.MiddleClick_Double, mouseClick.CallDoubleClickOnMaster);
                         break;
                 }
 
@@ -306,13 +362,13 @@ public class UtilityButtonScript : MonoBehaviour
                 switch (mouseClick.Button)
                 {
                     case MouseButton.Left:
-                        masterScript.CallEvent(ClickType.LeftClick, mouseClick.CallClickOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.LeftClick, mouseClick.CallClickOnMaster);
                         break;
                     case MouseButton.Right:
-                        masterScript.CallEvent(ClickType.RightClick, mouseClick.CallClickOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.RightClick, mouseClick.CallClickOnMaster);
                         break;
                     case MouseButton.Middle:
-                        masterScript.CallEvent(ClickType.MiddleClick, mouseClick.CallClickOnMaster);
+                        masterScript.CallEvent(InteractionOrigin.MiddleClick, mouseClick.CallClickOnMaster);
                         break;
                 }
             }
@@ -320,9 +376,9 @@ public class UtilityButtonScript : MonoBehaviour
 
         void InvokeSingleClick(ClickState state, UnityEvent OnSingle)
         {
-            state.calledClick = false;
-            state.callClickTimer = 0;
-            if (clickEvents.HasFlag(single))
+            state.CalledClick = false;
+            state.CalledClickTimer = 0;
+            if (pointerEvents.HasFlag(single))
                 OnSingle.Invoke();
 
             CallClickEventOnMaster();
@@ -330,41 +386,100 @@ public class UtilityButtonScript : MonoBehaviour
 
         void ResetClick(ClickState state)
         {
-            state.clicked = false;
-            state.timeSinceLastClick = 0;
-            state.calledClick = false;
-            state.callClickTimer = 0;
+            state.WasClicked = false;
+            state.TimeSinceWasClicked = 0;
+            state.CalledClick = false;
+            state.CalledClickTimer = 0;
         }
     }
 
-    void SelectOnMove()
+    void OnHoverEnter()
     {
-        lastSelected = EventSystem.current.currentSelectedGameObject;
+       ButtonStates.IsHover = true;
     }
-    void OnHover()
-    {
-        if (playHoverSound)
-            PlayHoverSound();
 
-        //onHoverEvents?.Invoke();
-        void PlayHoverSound()
+    void OnHoverExit()
+    {
+        ButtonStates.IsHover = false;
+    }
+
+    void StatesHandler()
+    {
+        if (EventSystem.current.currentSelectedGameObject == _button.gameObject)
+            ButtonStates.IsSelected = true;
+        else
+            ButtonStates.IsSelected = false;
+
+        if (ButtonStates.IsHover && LeftClick.IsPointerDown)
+            ButtonStates.IsLeftPressed = true;
+        else
+            ButtonStates.IsLeftPressed = false;
+
+        if (ButtonStates.IsHover && RightClick.IsPointerDown)
+            ButtonStates.IsRightPressed = true;
+        else
+            ButtonStates.IsRightPressed = false;
+
+        if (ButtonStates.IsHover && MiddleClick.IsPointerDown)
+            ButtonStates.IsMiddlePressed = true;
+        else
+            ButtonStates.IsMiddlePressed = false;
+
+        if(ButtonStates.IsLeftPressed || ButtonStates.IsRightPressed && RightClickSelects || ButtonStates.IsMiddlePressed && MiddleClickSelects)
+            ButtonStates.IsAnyPressed = true;
+        else
+            ButtonStates.IsAnyPressed = false;
+
+        ButtonStates.IsDisabled = !Interactable;
+
+        if(!ButtonStates.IsAnyPressed && !ButtonStates.IsHover && !ButtonStates.IsSelected && !ButtonStates.IsDisabled)
+            ButtonStates.IsNormal = true;
+        else
+            ButtonStates.IsNormal = false;
+    }
+
+    void CheckButtonStateChanges()
+    {
+        bool hasChanged = false;
+
+        if (ButtonStates.IsHover != _previousButtonStates.IsHover)
+            hasChanged = true;
+
+        if (ButtonStates.IsAnyPressed != _previousButtonStates.IsAnyPressed)
+            hasChanged = true;
+
+        if (ButtonStates.IsSelected != _previousButtonStates.IsSelected)
+            hasChanged = true;
+
+        if (ButtonStates.IsDisabled != _previousButtonStates.IsDisabled)
+            hasChanged = true;
+
+        if (hasChanged)
         {
-            //
+            ButtonStates.OnChangedState.Invoke();
+        }
+
+        SetPreviousStates();
+
+        void SetPreviousStates()
+        {
+            _previousButtonStates.IsLeftPressed = ButtonStates.IsLeftPressed;
+            _previousButtonStates.IsRightPressed = ButtonStates.IsRightPressed;
+            _previousButtonStates.IsMiddlePressed = ButtonStates.IsMiddlePressed;
+            _previousButtonStates.IsAnyPressed = ButtonStates.IsAnyPressed;
+            _previousButtonStates.IsHover = ButtonStates.IsHover;
+            _previousButtonStates.IsSelected = ButtonStates.IsSelected;
+            _previousButtonStates.IsDisabled = ButtonStates.IsDisabled;
+            _previousButtonStates.IsNormal = ButtonStates.IsNormal; 
         }
     }
-
-    void OnSelect()
+    void ButtonStatesDebugView()
     {
-        if (!button.enabled) return;
-
-        if (playSelectSound && button.gameObject != lastSelected)
-            PlaySelectSound();
-
-        //onSelectionEvents?.Invoke();
-        void PlaySelectSound()
-        {
-            //
-        }
+        _isHover = ButtonStates.IsHover;
+        _isPressed = ButtonStates.IsAnyPressed;
+        _isSelected = ButtonStates.IsSelected;
+        _isDisabled = ButtonStates.IsDisabled;
+        _isNormal = ButtonStates.IsNormal;
     }
 
     private void OnValidate()
@@ -375,5 +490,19 @@ public class UtilityButtonScript : MonoBehaviour
         {
             Debug.LogWarning("Utility Button: No master script in scene");
         }
+
+        if(!RightClickSelects)
+            firstRightClickSelects = false;
+
+        if (!MiddleClickSelects)
+            firstMiddleClickSelects = false;
+      
+        SyncButtonInteractable();
+    }
+
+    void SyncButtonInteractable()
+    {
+        if(_button == null) _button = GetComponent<DummyButton>();
+        _button.interactable = Interactable;
     }
 }

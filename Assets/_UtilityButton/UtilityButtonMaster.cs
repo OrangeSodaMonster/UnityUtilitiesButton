@@ -1,9 +1,12 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 [Flags]
-public enum ClickType
+public enum InteractionOrigin
 {
     LeftClick = 1,
     LeftClick_Double = 4,
@@ -17,16 +20,14 @@ public enum ClickType
     MiddleClick_Double = 256,
     MiddleClick_Hold = 128,
 
-    EnterHover = 512,
-    ExitHover = 4096,
+    Hover = 512,
     Select = 1024,
-    Deselect = 2048,
 
     Everything =
     LeftClick | LeftClick_Hold | LeftClick_Double |
     RightClick | RightClick_Hold | RightClick_Double |
     MiddleClick | MiddleClick_Hold | MiddleClick_Double |
-    EnterHover | ExitHover | Select | Deselect
+    Hover | Select
 }
 
 
@@ -74,25 +75,35 @@ public class UtilityButtonMaster : MonoBehaviour
     public float DefaultDoubleClickDuration { get => defaultDoubleClickDuration; }
     [SerializeField, Range(0.2f, 10)] float defaultHoldDuration = 0.8f;
     public float DefaultHoldDuration { get => defaultHoldDuration; }
+    [Tooltip("If true, clicking in unselectable objects will not deselect the current selected object")]
+        public bool SelectedObjectSticks = true;
 
     [Space]
     [SerializeField, Tooltip("Click types that can call Universal Events")]
-    ClickType UniversalClickTypes = ClickType.LeftClick|ClickType.RightClick;
+    InteractionOrigin UniversalClickTypes = InteractionOrigin.Everything;
     [Tooltip("Events called by any click type that is eligible")]
     public UnityEvent UniversalEvents;
 
     [Space]
-    [SerializeField] ClickEvents LeftClickEvents;
-    [SerializeField] ClickEvents DoubleLeftClickEvents;
-    [SerializeField] ClickEvents HoldLeftEvents;
+    public ClickEvents LeftClickEvents;
+    public ClickEvents DoubleLeftClickEvents;
+    public ClickEvents HoldLeftEvents;
     [Space]
-    [SerializeField] ClickEvents RightClickEvents;
-    [SerializeField] ClickEvents DoubleRightClickEvents;
-    [SerializeField] ClickEvents HoldRightEvents;
+    public ClickEvents RightClickEvents;
+    public ClickEvents DoubleRightClickEvents;
+    public ClickEvents HoldRightEvents;
     [Space]
-    [SerializeField] ClickEvents MiddleClickEvents;
-    [SerializeField] ClickEvents DoubleMiddleClickEvents;
-    [SerializeField] ClickEvents HoldMiddleEvents;
+    public ClickEvents MiddleClickEvents;
+    public ClickEvents DoubleMiddleClickEvents;
+    public ClickEvents HoldMiddleEvents;
+    [Space]
+    public ClickEvents HoverEvents;
+    public ClickEvents SelectEvents;
+    public ClickEvents SelectByMoveEvents;
+
+    public static GameObject s_LastSelected;
+    public static InputAction s_Submit;
+    public static InputAction s_Cancel;
 
     //Make this object the only instance
     static public UtilityButtonMaster Instance;
@@ -102,38 +113,96 @@ public class UtilityButtonMaster : MonoBehaviour
             Instance = this;
     }
 
+    void OnEnable()
+    {
+        s_Submit = InputSystem.actions.FindAction("Submit");
+        s_Submit.Enable();
 
-    public void CallEvent(ClickType clickEvent, EventCategory eventCategory)
+        s_Cancel = InputSystem.actions.FindAction("Cancel");
+        s_Cancel.Enable();
+    }
+    void OnDisable()
+    {
+        s_Submit.Disable();
+        s_Cancel.Disable();
+    }
+
+    public void CallEvent(InteractionOrigin clickEvent, EventCategory eventCategory)
     {
         UniversalEvents.Invoke();
 
         switch (clickEvent)
         {
-            case ClickType.LeftClick:
+            case InteractionOrigin.LeftClick:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.LeftClick)) break;
                 LeftClickEvents.EventInvoker(eventCategory); break;
-            case ClickType.LeftClick_Double:
+            case InteractionOrigin.LeftClick_Double:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.LeftClick_Double)) break;
                 DoubleLeftClickEvents.EventInvoker(eventCategory); break;
-            case ClickType.LeftClick_Hold:
+            case InteractionOrigin.LeftClick_Hold:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.LeftClick_Hold)) break;
                 HoldLeftEvents.EventInvoker(eventCategory); break;
 
-            case ClickType.RightClick:
+            case InteractionOrigin.RightClick:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.RightClick)) break;
                 RightClickEvents.EventInvoker(eventCategory); break;
-            case ClickType.RightClick_Double:
+            case InteractionOrigin.RightClick_Double:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.RightClick_Double)) break;
                 DoubleRightClickEvents.EventInvoker(eventCategory); break;
-            case ClickType.RightClick_Hold:
+            case InteractionOrigin.RightClick_Hold:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.RightClick_Hold)) break;
                 HoldRightEvents.EventInvoker(eventCategory); break;
 
-            case ClickType.MiddleClick:
+            case InteractionOrigin.MiddleClick:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.MiddleClick)) break;
                 MiddleClickEvents.EventInvoker(eventCategory); break;
-            case ClickType.MiddleClick_Double:
+            case InteractionOrigin.MiddleClick_Double:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.MiddleClick_Double)) break;
                 DoubleMiddleClickEvents.EventInvoker(eventCategory); break;
-            case ClickType.MiddleClick_Hold:
+            case InteractionOrigin.MiddleClick_Hold:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.MiddleClick_Hold)) break;
                 HoldMiddleEvents.EventInvoker(eventCategory); break;
+
+            case InteractionOrigin.Hover:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.Hover)) break;
+                HoverEvents.EventInvoker(eventCategory); break;
+            case InteractionOrigin.Select:
+                if (!UniversalClickTypes.HasFlag(InteractionOrigin.Select)) break;
+                SelectEvents.EventInvoker(eventCategory); break;
 
             default:
                 break;
 
         }
+    }
+
+    private void Update()
+    {
+        if (s_Submit.WasPressedThisFrame())  // Verifica se a tecla Submit foi pressionada
+        {
+            Debug.Log("Submit!");
+        }
+        else if (s_Submit.WasReleasedThisFrame())  // Verifica se a tecla Submit foi liberada
+        {
+            Debug.Log("Submit liberado");
+        }
+
+        if (s_Cancel.WasPressedThisFrame())  // Verifica se a tecla Submit foi pressionada
+        {
+            Debug.Log("Cancel!");
+        }
+        else if (s_Cancel.WasReleasedThisFrame())  // Verifica se a tecla Submit foi liberada
+        {
+            Debug.Log("Cancel liberado");
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (SelectedObjectSticks && EventSystem.current.currentSelectedGameObject == null)
+            EventSystem.current.SetSelectedGameObject(UtilityButtonMaster.s_LastSelected);
+
+        UtilityButtonMaster.s_LastSelected = EventSystem.current.currentSelectedGameObject;
     }
 
 }
